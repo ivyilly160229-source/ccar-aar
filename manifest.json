@@ -1,0 +1,15 @@
+{
+  "name": "CCAR AAR App",
+  "short_name": "AAR",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#003366",
+  "icons": [
+    {
+      "src": "e44f40c6-1289-4823-a601-7332af1e7d58.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

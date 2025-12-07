@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAR Form – Central Coast Asbestos Removal</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+    h2 { text-align: center; }
+    .container { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); max-width: 600px; margin: auto; }
+    label { font-weight: bold; margin-top: 12px; display: block; }
+    input, textarea { width: 100%; padding: 10px; margin-top: 5px; border-radius: 6px; border: 1px solid #ccc; font-size: 1rem; }
+    button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 6px; font-size: 1.1rem; margin-top: 20px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    #sigPad { border: 1px solid #ccc; width: 100%; height: 150px; border-radius: 6px; margin-top: 10px; }
+    #logo { width: 180px; display: block; margin: auto; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img id="logo" src="e44f40c6-1289-4823-a601-7332af1e7d58.png" alt="Central Coast Asbestos Removal Logo" />
+    <div class="company">Central Coast Asbestos Removal</div>
+    <h2>AAR Form – Asbestos & Demo</h2>
+
+    <label>Employee Name</label>
+<select id="employee" required>
+  <option value="">Select employee…</option>
+  <option>Jason Kovari</option>
+  <option>Kaylah Kovari</option>
+  <option>Shane Kovari</option>
+  <option>Matthew Booth</option>
+  <option>Grant Aitken</option>
+  <option>Nathan Savage</option>
+  <option>Ashton O'Brien</option>
+  <option>Linda Smith</option>
+</select>
+<script>
+const employeeEmails = {
+  "Jason Kovari": "jason@centralcoastasbestosremoval.com.au",
+  "Matthew Booth": "mattybooth62@gmail.com",
+  "Grant Aitken": "grantaitken1982@gmail.com",
+  "Shane Kovari": "shanekovari@outlook.com",
+  "Nathan Savage": "ytchansey@gmail.com",
+  "Ashton O'Brien": "ashtontrey4@gmail.com",
+  "Linda Smith": "linda@centralcoastasbestosremoval.com.au",
+  "Kaylah Kovari": "kaylah@centralcoastasbestosremoval.com.au"
+};
+document.getElementById('employee').addEventListener('change', function() {
+  const selected = this.value;
+  document.getElementById('employeeEmail').value = employeeEmails[selected] || '';
+});
+</script>
+
+    <label>Job Address</label>
+    <input type="text" id="address" required />
+
+    <label>Date</label>
+    <input type="date" id="date" required />
+
+    <label>Work Summary</label>
+    <textarea id="summary" rows="4" required></textarea>
+
+    <label>Issues Noticed</label>
+    <textarea id="issues" rows="3"></textarea>
+
+    <label>Upload Photos (optional)</label>
+    <input type="file" id="photos" accept="image/*" multiple />
+
+    <label>Signature</label>
+    <canvas id="sigPad"></canvas>
+    <button onclick="clearSig()">Clear Signature</button>
+
+    <label>Email to Send Report To (Office)</label>
+    <input type="email" id="officeEmail" value="linda@centralcoastasbestosremoval.com.au" />
+
+    <label>Your Email</label>
+    <input type="email" id="employeeEmail" placeholder="yourname@example.com" required />
+
+    <button onclick="submitAAR()">Submit & Generate PDF</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('sigPad');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    canvas.addEventListener('mousedown', () => drawing = true);
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mousemove', draw);
+
+    function draw(e) {
+      if (!drawing) return;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'black';
+      ctx.lineTo(e.clientX - canvas.offsetLeft, e.clientY - canvas.offsetTop);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - canvas.offsetLeft, e.clientY - canvas.offsetTop);
+    }
+
+    function clearSig() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    async function submitAAR() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+
+      const employee = document.getElementById('employee').value;
+      const address = document.getElementById('address').value;
+      const date = document.getElementById('date').value;
+      const summary = document.getElementById('summary').value;
+      const issues = document.getElementById('issues').value;
+      const photoFiles = document.getElementById('photos').files;
+
+      const sigImg = canvas.toDataURL('image/png');
+      const logoImg = document.getElementById('logo').src;
+
+      pdf.addImage(logoImg, 'PNG', 150, 5, 40, 20);
+
+      const text = `AAR Report
+
+Employee: ${employee}
+Job Address: ${address}
+Date: ${date}
+
+Work Summary:
+${summary}
+
+Issues Noticed:
+${issues}`;
+      pdf.text(text, 10, 40);
+      pdf.addImage(sigImg, 'PNG', 10, 120, 80, 40);
+
+      let yPos = 170;
+      for (let i = 0; i < photoFiles.length; i++) {
+        const imgData = await fileToDataURL(photoFiles[i]);
+        pdf.addImage(imgData, 'JPEG', 10, yPos, 80, 60);
+        yPos += 70;
+        if (yPos > 260) { pdf.addPage(); yPos = 20; }
+      }
+
+      pdf.output('blob');
+      const pdfBlob = pdf.output('blob');
+      const file = new File([pdfBlob], `AAR - ${employee}.pdf`, { type: 'application/pdf' });
+
+      if (navigator.share) {
+        await navigator.share({
+          title: 'AAR Report',
+          text: 'Attached is the AAR report PDF.',
+          files: [file]
+        });
+      } else {
+        alert('Your device does not support direct sharing.');
+      }
+    }
+
+    function fileToDataURL(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
